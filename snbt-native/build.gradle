@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.ftb.mods.ftblibrary'
+version = rootProject.version
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url "https://maven.architectury.dev/" }
+    maven { url "https://maven.fabricmc.net/" }
+    maven { url "https://maven.neoforged.net/releases/" }
+}
+
+dependencies {
+    // Use the 'dev' configuration published by :common to obtain its jar artifact
+    implementation project(path: ":common", configuration: "dev")
+
+    implementation "com.google.code.gson:gson:2.10.1"
+    compileOnly "org.graalvm.sdk:graal-sdk:25.0.1"
+}
+
+// Native Image task that builds a shared library
+// Expects GRAALVM_HOME to be set; otherwise defaults to the path the user provided
+
+task nativeImage(type: Exec) {
+    dependsOn ":common:jar"
+
+    def graalvmHome = System.getenv("GRAALVM_HOME") ?: "/home/maxing/.jdks/graalvm-jdk-25.0.1+8.1"
+
+    // Combine this module's runtime classpath with :common's runtime classpath (to get MC deps)
+    def cpFiles = []
+    cpFiles.addAll(sourceSets.main.runtimeClasspath.files)
+    cpFiles.addAll(project(":common").sourceSets.main.runtimeClasspath.files)
+    // Remove duplicates
+    def cp = cpFiles.collect { it.absolutePath }.unique().join(File.pathSeparator)
+
+    // Ensure output dir exists
+    def outDir = new File(rootProject.projectDir, "ftb_snbt_lib/lib")
+    outDir.mkdirs()
+    def outBase = new File(outDir, "libsnbt_native").absolutePath
+
+    commandLine "$graalvmHome/bin/native-image",
+            "--no-fallback",
+            "--shared",
+            "-H:+UnlockExperimentalVMOptions",
+            "-H:Name=snbt_native",
+            "-H:+ReportExceptionStackTraces",
+            "-cp", cp,
+            "-o", outBase
+}
+
+tasks.register('installNativeLib', Copy) {
+    dependsOn tasks.named('nativeImage')
+    from(layout.projectDirectory.file('snbt_native.so'))
+    into(layout.projectDirectory.dir('../ftb_snbt_lib/lib'))
+    rename { String n -> 'libsnbt_native.so' }
+}

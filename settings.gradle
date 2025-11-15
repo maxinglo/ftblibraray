@@ -7,6 +7,6 @@ pluginManagement {
     }
 }
 
-include "common", "fabric", "neoforge" // , "forge"
+include "common", "fabric", "neoforge", "snbt-native" // , "forge"
 
 rootProject.name = 'FTB-Library-1.21.8'
