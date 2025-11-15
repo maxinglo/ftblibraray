@@ -1,8 +1,10 @@
 import ctypes
 import json
 import os
+import atexit
 
 from .tag import *
+from .tag import ByteArray, IntArray, LongArray
 
 # Try to locate the shared library next to this package
 LIB_DIR = os.path.join(os.path.dirname(__file__), "lib")
@@ -151,3 +153,12 @@ def tag_to_json(tag: Base):
     if isinstance(tag, String):
         return {"type": "string", "value": str(tag)}
     raise TypeError(f"Unsupported tag type: {type(tag)}")
+
+# Ensure isolate is torn down on interpreter exit
+@atexit.register
+def _shutdown_native_backend():
+    try:
+        if _isolate_thread:
+            _graal_tear_down_isolate(_isolate_thread)
+    except Exception:
+        pass

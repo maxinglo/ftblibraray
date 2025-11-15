@@ -12,6 +12,11 @@ import java.util.List;
  * All functions return a JSON object string: {"ok": true, "value": ...} or {"ok": false, "error": ...}
  */
 public final class NativeSNBTApi {
+    static {
+        // Silence Log4j2 internal status logger to avoid noisy pattern errors in native-image context
+        System.setProperty("log4j2.StatusLogger.level", "OFF");
+    }
+
     private static final Gson GSON = new Gson();
 
     private NativeSNBTApi() {}
@@ -64,4 +69,3 @@ public final class NativeSNBTApi {
         return obj.toString();
     }
 }
-

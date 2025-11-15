@@ -1,4 +1,10 @@
-__all__ = ["Base", "Numeric", "NumericInteger", "Byte", "Short", "Integer", "Float", "Long", "Double", "Bool", "String", "List", "Array", "Compound"]
+__all__ = [
+    "Base", "Numeric", "NumericInteger",
+    "Byte", "Short", "Integer", "Float", "Long", "Double", "Bool",
+    "String", "List", "Array",
+    "ByteArray", "IntArray", "LongArray",
+    "Compound",
+]
 
 class InvalidTypeError(ValueError):
     def __init__(self, item, cls):
