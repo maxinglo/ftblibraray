@@ -35,6 +35,37 @@ public final class NativeSNBTEntryPoint {
         return toCString(resultJson);
     }
 
+    // New file-based entry points
+    @CEntryPoint(name = "nbt_file_to_snbt")
+    public static CCharPointer nbtFileToSnbt(IsolateThread thread, CCharPointer filePath) {
+        String path = CTypeConversion.toJavaString(filePath);
+        String resultJson = NativeSNBTApi.nbtFileToSnbt(path);
+        return toCString(resultJson);
+    }
+
+    @CEntryPoint(name = "nbt_file_to_json")
+    public static CCharPointer nbtFileToJson(IsolateThread thread, CCharPointer filePath) {
+        String path = CTypeConversion.toJavaString(filePath);
+        String resultJson = NativeSNBTApi.nbtFileToJson(path);
+        return toCString(resultJson);
+    }
+
+    @CEntryPoint(name = "snbt_to_nbt_file")
+    public static CCharPointer snbtToNbtFile(IsolateThread thread, CCharPointer snbt, CCharPointer outPath) {
+        String snbtStr = CTypeConversion.toJavaString(snbt);
+        String out = CTypeConversion.toJavaString(outPath);
+        String resultJson = NativeSNBTApi.snbtToNbtFile(snbtStr, out);
+        return toCString(resultJson);
+    }
+
+    @CEntryPoint(name = "json_to_nbt_file")
+    public static CCharPointer jsonToNbtFile(IsolateThread thread, CCharPointer json, CCharPointer outPath) {
+        String jsonStr = CTypeConversion.toJavaString(json);
+        String out = CTypeConversion.toJavaString(outPath);
+        String resultJson = NativeSNBTApi.jsonToNbtFile(jsonStr, out);
+        return toCString(resultJson);
+    }
+
     @CEntryPoint(name = "snbt_free_string")
     public static void snbtFreeString(IsolateThread thread, CCharPointer ptr) {
         // no-op: pointers returned by toCString are managed by the runtime, callers should copy if needed
